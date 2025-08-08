@@ -101,44 +101,76 @@ export const ParameterEditor: React.FC<ParameterEditorProps> = ({ variant = 'exp
   return (
     <div className="parameter-control space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Animation Parameters</h3>
+        <h3 className="text-lg font-semibold text-text-primary">Animation Parameters</h3>
         <button
           onClick={handleOptimize}
           disabled={isGenerating}
-          className="px-3 py-1 bg-accent text-white rounded text-sm hover:bg-accent/80 disabled:opacity-50"
+          className="btn btn-accent text-sm focus-visible"
         >
-          {isGenerating ? 'Optimizing...' : 'AI Optimize'}
+          {isGenerating ? (
+            <>
+              <div className="loading-spinner mr-2"></div>
+              Optimizing...
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              AI Optimize
+            </>
+          )}
         </button>
       </div>
 
       {/* AI Generation */}
-      <div className="space-y-3">
-        <h4 className="text-md font-medium text-gray-200">AI Assistant</h4>
-        <div className="flex space-x-2">
+      <div className="space-y-3 p-4 bg-surface-elevated/50 rounded-lg border border-border/30">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 bg-gradient-to-r from-primary/20 to-accent/20 rounded-md flex items-center justify-center">
+            <svg className="w-3 h-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <h4 className="text-md font-medium text-text-primary">AI Assistant</h4>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={aiPrompt}
             onChange={(e) => setAiPrompt(e.target.value)}
             placeholder="Describe your animation (e.g., 'bouncy entrance', 'smooth fade out')"
-            className="flex-1 px-3 py-2 bg-gray-800 border border-gray-600 rounded text-white placeholder-gray-400"
+            className="form-input flex-1 focus-visible"
+            onKeyPress={(e) => e.key === 'Enter' && !isGenerating && aiPrompt.trim() && handleAIGenerate()}
           />
           <button
             onClick={handleAIGenerate}
             disabled={isGenerating || !aiPrompt.trim()}
-            className="px-4 py-2 bg-primary text-white rounded hover:bg-primary/80 disabled:opacity-50"
+            className="btn btn-primary focus-visible"
           >
-            {isGenerating ? 'Generating...' : 'Generate'}
+            {isGenerating ? (
+              <>
+                <div className="loading-spinner mr-2"></div>
+                Generating...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4" />
+                </svg>
+                Generate
+              </>
+            )}
           </button>
         </div>
       </div>
 
       {/* Easing */}
-      <div>
-        <label className="block text-sm text-gray-300 mb-2">Easing</label>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-text-primary">Easing Function</label>
         <select
           value={parameters.easing}
           onChange={(e) => handleParameterChange('easing', e.target.value)}
-          className="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded text-white"
+          className="form-input w-full focus-visible"
         >
           {easingOptions.map((easing) => (
             <option key={easing} value={easing}>
@@ -146,36 +178,65 @@ export const ParameterEditor: React.FC<ParameterEditorProps> = ({ variant = 'exp
             </option>
           ))}
         </select>
+        <p className="text-xs text-text-muted">Controls the acceleration curve of your animation</p>
       </div>
 
       {/* Parameter Controls */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {parameterControls.map(({ key, label, min, max, step }) => (
-          <div key={key}>
-            <label className="block text-sm text-gray-300 mb-1">{label}</label>
-            <input
-              type="range"
-              min={min}
-              max={max}
-              step={step}
-              value={parameters[key as keyof typeof parameters] as number}
-              onChange={(e) => handleParameterChange(key as keyof typeof parameters, Number(e.target.value))}
-              className="w-full mb-1"
-            />
-            <div className="flex justify-between items-center">
-              <input
-                type="number"
-                min={min}
-                max={max}
-                step={step}
-                value={parameters[key as keyof typeof parameters] as number}
-                onChange={(e) => handleParameterChange(key as keyof typeof parameters, Number(e.target.value))}
-                className="w-20 px-2 py-1 bg-gray-800 border border-gray-600 rounded text-xs text-white"
-              />
-              <span className="text-xs text-gray-400">{min} - {max}</span>
-            </div>
-          </div>
-        ))}
+      <div className="space-y-4">
+        <h4 className="text-md font-medium text-text-primary flex items-center gap-2">
+          <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4" />
+          </svg>
+          Transform Properties
+        </h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {parameterControls.map(({ key, label, min, max, step }) => {
+            const currentValue = parameters[key as keyof typeof parameters] as number;
+            const percentage = ((currentValue - min) / (max - min)) * 100;
+            
+            return (
+              <div key={key} className="space-y-2 p-3 bg-surface-elevated/30 rounded-lg border border-border/20">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-text-primary">{label}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={min}
+                      max={max}
+                      step={step}
+                      value={currentValue}
+                      onChange={(e) => handleParameterChange(key as keyof typeof parameters, Number(e.target.value))}
+                      className="w-16 px-2 py-1 text-xs form-input focus-visible"
+                    />
+                    <span className="text-xs text-text-muted">
+                      {key === 'duration' || key === 'delay' ? 'ms' : 
+                       key === 'rotation' || key === 'skewX' || key === 'skewY' ? '°' :
+                       key === 'x' || key === 'y' ? 'px' : ''}
+                    </span>
+                  </div>
+                </div>
+                <div className="relative">
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={currentValue}
+                    onChange={(e) => handleParameterChange(key as keyof typeof parameters, Number(e.target.value))}
+                    className="range-slider focus-visible"
+                    style={{
+                      background: `linear-gradient(to right, hsl(210, 90%, 60%) 0%, hsl(210, 90%, 60%) ${percentage}%, hsl(250, 22%, 16%) ${percentage}%, hsl(250, 22%, 16%) 100%)`
+                    }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs text-text-muted">
+                  <span>{min}</span>
+                  <span>{max}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
